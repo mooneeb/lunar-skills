@@ -54,7 +54,7 @@ If the user passed arguments, treat them as the spec reference.
 
 6. Count the tickets. If one agent can build the whole spec within the size rules, write 1 ticket. Most specs give 2 to 5 tickets. If you have more than 8, merge flows. If the count and the size rules disagree, the size rules win.
 7. Add the blocking links. Ticket A is **blocked by** ticket B if A needs code that B writes. If two tickets with no link between them change the same module, add a link or merge them. Without a link, 2 agents edit the same code at the same time, and the merge fails.
-8. Label each ticket. If an agent can do all of it, use `ready-for-agent`. If it needs a person, such as to create an API key or to make a design decision, use `ready-for-human`. A `ready-for-human` ticket with no product behavior does not need the size rules or the test. A ticket with a `manual` scenario keeps `ready-for-agent`, because a developer runs the `manual` scenarios after the merge.
+8. Label each ticket. If an agent can do all of it, use `ready-for-agent`. If it needs a person, such as to create an API key or to make a design decision, use `ready-for-human`. A `ready-for-human` ticket with no product behavior does not need the size rules or the test. A ticket with a `HITL` scenario keeps `ready-for-agent`, because a developer runs the `HITL` scenarios after the merge.
 9. Write the body of each ticket from `TICKET-FORMAT.md`.
 10. Do the test on each ticket. Mark it `VERTICAL` or `REWRITE`. Rewrite or merge each `REWRITE` ticket, then do the test again.
 

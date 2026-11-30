@@ -2,7 +2,7 @@
 
 Each ticket is one draft file. `scripts/publish.sh` turns the header into the title, the label, and the native blocking links, and posts the rest as the body. The body tells one agent which behavior to build, and tells a person how to test it.
 
-A **scenario** is one run through the product with one setup and ordered steps. It checks each result that shares that setup. Each `automated` scenario becomes one automated test. Each `manual` scenario is one run by a developer.
+A **scenario** is one run through the product with one setup and ordered steps. It checks each result that shares that setup. Each `automated` scenario becomes one automated test. Each `HITL` scenario is one run by a developer. **HITL** means human in the loop.
 
 ## Template
 
@@ -24,7 +24,7 @@ Blocked by: <the NN of each blocking ticket, such as 01, 02, or none>
 
 ## How to QA
 
-### Scenario 1: <Name> (<automated, or manual, needs the device or tool>)
+### Scenario 1: <Name> (automated)
 
 Covers: <the story numbers>
 Setup: <The accounts, data, and commands, with literal values.>
@@ -34,7 +34,22 @@ When <the actions>
 Then <one result that a person sees>
 And <one more result>
 
-Steps:
+QA Walkthrough:
+
+1. <An action that a developer does in the product, with literal data.> <The result that the developer sees.>
+
+## HITL checks
+
+### Scenario 2: <Name> (HITL, needs <the device or the tool>)
+
+Covers: <the story numbers>
+Setup: <The accounts, data, and commands, with literal values.>
+
+Given <the state before the first step>
+When <the actions>
+Then <one result that a person sees>
+
+QA Walkthrough:
 
 1. <An action that a developer does in the product, with literal data.> <The result that the developer sees.>
 ```
@@ -47,9 +62,9 @@ Steps:
 - **Do not write file paths, line numbers, or code snippets.** Paths go stale, and the agent reads the code itself. A prototype can produce a schema, a type, or a state machine that prose cannot state as exactly. If so, paste the smallest part, and write that it came from a prototype.
 - **Write the blocking tickets only in the `Blocked by:` line.** Do not write them in the body, and do not write which tickets this ticket unblocks. GitHub shows the native links, and a copy in the body goes stale when a ticket changes.
 - **If the ticket covers part of a story, write the part after the number,** such as `17 (page turns only)`. Quote the full story.
-- **Put each result that shares one setup in one scenario.** Each scenario costs one setup, one test, and one manual run.
+- **Put each result that shares one setup in one scenario.** Each scenario costs one setup, one test, and one QA Walkthrough.
 - **Write one result in each `Then` or `And` line.** A line with two results hides a result that nobody tests.
-- **Tag a scenario `manual` only if no automated test can run it,** such as a check with VoiceOver or on a physical device. Name the device or the tool after `needs`.
+- **Tag a scenario `HITL` only if no automated test can run it,** such as a check with VoiceOver or on a physical device. Name the device or the tool after `needs`. Put each `HITL` scenario under `## HITL checks`.
 - **Write each step with literal data, and end it with the result that the developer sees.** A developer who has not read the code must be able to run each step.
 
 <ticket-example>
@@ -83,7 +98,7 @@ Then the invite list shows `qa@example.com` with the status Pending and the date
 And `not-an-email` shows the error "Enter a valid email address"
 And the invite list does not show `not-an-email`
 
-Steps:
+QA Walkthrough:
 
 1. Sign in as `admin@example.com` with `admin-pass`, and open the page of `QA Team`. You see an email field and an Invite button.
 2. Enter `qa@example.com` and click Invite. The list shows `qa@example.com`, Pending, and the date of today.
@@ -98,7 +113,7 @@ Given I am signed in as `member@example.com` on the page of `QA Team`
 When the page loads
 Then I do not see the Invite button
 
-Steps:
+QA Walkthrough:
 
 1. Sign in as `member@example.com` with `member-pass`, and open the page of `QA Team`. You see the invite list, but no email field and no Invite button.
 ```

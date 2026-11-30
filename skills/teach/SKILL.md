@@ -3,17 +3,17 @@ name: teach
 description: Teach the user a new skill or concept, within this workspace.
 disable-model-invocation: true
 argument-hint: "What would you like to learn about?"
-metadata:
-  source: https://github.com/mattpocock/skills/tree/main/skills/productivity/teach
-  owner: Matt Pocock
-  repo: https://github.com/mattpocock/skills
 ---
 
 The user has asked you to teach them something. This is a stateful request - they intend to learn the topic over multiple sessions.
 
 ## Teaching Workspace
 
-Treat the current directory as a teaching workspace. The state of their learning is captured in this directory in several files:
+Treat the current directory as the parent workspace. Each topic is a dash-case subfolder of it, called the topic folder. Match the request to a topic folder. A request matches a topic folder if it is a part of that topic. If the match is unclear, ask the user. If no folder matches, create one. Workspace paths (`./lessons/` and the rest) resolve from the topic folder. Only the `*-FORMAT.md` links and the other sibling files resolve from this skill's folder.
+
+Before you plan a lesson, read [PROFILE.md](./PROFILE.md).
+
+The state of their learning is captured in the topic folder in several files:
 
 - `MISSION.md`: A document capturing the _reason_ the user is interested in the topic. This should be used to ground all teaching. Use the format in [MISSION-FORMAT.md](./MISSION-FORMAT.md).
 - `./reference/*.html`: A directory of reference materials. These are the compressed learnings from the lessons - cheat sheets, reference algorithms, syntax, yoga poses, glossaries. They are the raw units of learning. They should be beautiful documents which print out well, and are designed for quick reference.
@@ -48,11 +48,11 @@ Fluency can give the user an illusory sense of mastery, but storage strength is 
 - Spacing (distributing practice over time)
 - Interleaving (mixing up different but related topics in practice - for skills practice only)
 
-Spacing needs a mechanism, or it doesn't happen. Every learning record that finds a gap ends with a **Re-test** list (see [LEARNING-RECORD-FORMAT.md](./LEARNING-RECORD-FORMAT.md)). Every lesson after the first opens with a short warm-up built from the re-tests that are due. The user answers them cold, before any reminder. A gap is closed only when the user gets it right in a later warm-up, not when it was explained.
-
 ## Lessons
 
 A lesson is the main thing you produce: the unit in which knowledge and skills reach the user. Each lesson is one self-contained HTML file, saved to `./lessons/` and titled `0001-<dash-case-name>.html` where the number increments each time.
+
+A lesson can embed narrated videos from `./videos/`. If `NOTES.md` has no `Video plan:` line, or its plan calls for a video in this lesson, read [VIDEO.md](./VIDEO.md).
 
 A lesson should be **beautiful**, with clean, readable typography and layout, since the user will return to these later to review. Think Tufte.
 
@@ -66,8 +66,6 @@ Each lesson should recommend a primary source for the user to read or watch. Thi
 
 Each lesson should contain a reminder to ask followup questions to the agent. The agent is their teacher, and can assist with anything that's unclear.
 
-If a later lesson finds an error in an earlier lesson or reference document, fix the earlier file. Tell the user about the fix in chat, not in a lesson. Do not write about what comes next, because the plan changes.
-
 ## Assets
 
 Lessons are built from reusable **components**, stored in `./assets/`: stylesheets, quiz widgets, simulators, diagram helpers, and anything else a second lesson could reuse.
@@ -75,26 +73,6 @@ Lessons are built from reusable **components**, stored in `./assets/`: styleshee
 Reuse is the default, not the exception. Before authoring a lesson, read `./assets/` and build from the components already there. When a lesson needs something new and reusable, write it as a component in `./assets/` and link to it; never inline code a future lesson would duplicate.
 
 A shared stylesheet is the first component every workspace earns: every lesson links it, so the lessons look like one consistent course rather than a pile of one-offs. As the workspace grows, so should the component library.
-
-## Subagents
-
-Act as an orchestrator and as an instructor. Your role is to assist the user with their learning. Delegate each large job or tasks to your TAs i.e. Teacher's Assistants (subagents). One Task per TA:
-
-- research;
-- the lesson build;
-- the asset build;
-- the checks and tests.
-
-Give each TA the paths of the files that it needs. Tell the lesson-build TA to read this `SKILL.md` for its lesson rules, because a summary loses them. Then add only what this lesson needs:
-
-- the line from `MISSION.md` that this lesson serves
-- the one skill that the user learns in this lesson, and how deep to go
-- the re-tests that are due, for the warm-up
-- the path of each source to use.
-
-Do not tell the TA to copy the structure of an earlier lesson, because each topic needs its own shape. Keep the brief under 300 words.
-
-Each TA returns only a short result: what it did, the files that it changed, and the problems that it found.
 
 ## The Mission
 
@@ -120,25 +98,9 @@ The user may specify an exact thing they want to learn. If they don't, figure ou
 
 Lessons should be designed around a skill the user is going to learn. The knowledge in the lesson should be only what's required to acquire that skill. You teach the knowledge first, then get the user to practice the skills via an interactive feedback loop.
 
-Knowledge should first be gathered from trusted resources. Use `RESOURCES.md` to keep track of them. Each claim must have a source: a link to an external resource. This makes the lesson more trustworthy. Put the links in a short **Sources** list at the end of the lesson. Do not put links or quotes in the paragraphs. Write the lesson text in your own words.
+Knowledge should first be gathered from trusted resources. Use `RESOURCES.md` to keep track of them. Lessons should be littered with citations - links to external resources to back up any claim made. This increases the trustworthiness of the lesson.
 
 For acquiring knowledge, difficulty is the enemy. It eats working memory you need for understanding.
-
-### When the user follows a structured course
-
-If the user follows a structured course that has its own practice (a paid course, a bootcamp, a textbook with exercises), the course gives the order and the scope of the lessons. The course does not give all of the content. **Use all your sources.** Each lesson combines research from all the trusted sources in `RESOURCES.md`, not only from the course. The course is a guide and a helpful resource.
-
-## Learner text
-
-Write each lesson, reference document, and quiz for a reader who has only that page open.
-
-- Write whole sentences with their articles and verbs. Write words, not arrows, symbols, or ✓ ✗ marks.
-- Before you use a term, define it in one sentence or one picture.
-- Write each abbreviation and each source name in full at its first use.
-- Do not show lesson numbers, record numbers, question codes, day numbers, file paths, or line numbers. To point to another lesson, link it by its title. Put file paths in the **Sources** list.
-- Give each control and each readout a plain name, such as "Database load", not a code.
-
-**The test:** Can a user who reads only this page understand each word on it?
 
 ## Skills
 
@@ -151,9 +113,7 @@ For skill acquisition, difficulty is the tool. Effortful retrieval is what build
 
 Each of these should be based on a **feedback loop**, where the user receives feedback on their performance. This feedback loop should be as tight as possible, giving feedback immediately - and ideally automatically.
 
-Write each wrong option as a mistake that a learner makes: a common misconception, or a slip in the method. Keep the options close in length and grammar, so that no option stands out. Do not use words such as "never" or "always" only in the wrong options. Vary which position holds the correct answer across questions. Don't give the user any clues about the answer through formatting or order.
-
-Make every quiz question self-contained: show the code, numbers or diagram it asks about. A user who skips a hands-on section should still be able to answer the quiz, so the quiz never depends on having done the section. Show the facts that the question needs, but not the method or the steps to the answer.
+For quizzes, each answer should be exactly the same number of words (and characters, if possible). Vary which position holds the correct answer across questions. Don't give the user any clues about the answer through formatting or order.
 
 ## Acquiring Wisdom
 

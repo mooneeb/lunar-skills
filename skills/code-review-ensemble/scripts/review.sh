@@ -2,7 +2,10 @@
 # Run one review round of the current change with Claude and Codex in parallel, and merge the findings.
 #
 # Usage: review.sh [--base <ref>] [--rounds <n>] [--request <text>]
-#                  [--claude-model <model>] [--codex-model <model>] [--reset]
+#                  [--claude-model <model>] [--codex-model <model>] [--reset] [--prepare | --merge]
+#
+# --prepare stops before it starts a reviewer, and prints the paths that the reviewers need.
+# --merge reads claude.json and codex.json from the round folder, in place of the 2 CLI calls.
 #
 # The change is `git diff <merge-base>` of the current branch: committed, staged, unstaged, and untracked files.
 # The state and every raw output live in $(git rev-parse --absolute-git-dir)/code-review-ensemble/<branch>/.
@@ -14,12 +17,12 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 
 usage() {
-  echo "usage: review.sh [--base <ref>] [--rounds <n>] [--request <text>] [--claude-model <model>] [--codex-model <model>] [--reset]" >&2
+  echo "usage: review.sh [--base <ref>] [--rounds <n>] [--request <text>] [--claude-model <model>] [--codex-model <model>] [--reset] [--prepare | --merge]" >&2
   exit 1
 }
 fail() { echo "review.sh: $*" >&2; exit 1; }
 
-base= rounds= request= claude_model=opus codex_model= reset=0
+base= rounds= request= claude_model=opus codex_model= reset=0 mode=
 while [ $# -gt 0 ]; do
   case $1 in
     --base | --rounds | --request | --claude-model | --codex-model) [ $# -ge 2 ] || usage ;;
@@ -31,11 +34,14 @@ while [ $# -gt 0 ]; do
     --claude-model) claude_model=$2; shift 2 ;;
     --codex-model) codex_model=$2; shift 2 ;;
     --reset) reset=1; shift ;;
+    --prepare | --merge) [ -z "$mode" ] || usage; mode=${1#--}; shift ;;
     *) usage ;;
   esac
 done
 
-for cmd in git jq claude codex; do
+cmds=(git jq)
+[ -n "$mode" ] || cmds+=(claude codex)
+for cmd in "${cmds[@]}"; do
   command -v "$cmd" >/dev/null || fail "$cmd is not on PATH"
 done
 
@@ -102,7 +108,13 @@ if [ -z "$(git diff "${diff_opts[@]}" --stat "$merge_base" "$tree")" ] ||
 fi
 
 rdir="$state_dir/round-$next"
-rm -rf "$rdir"
+if [ "$mode" = merge ]; then
+  # The answers must cover the code that --prepare gave to the reviewers.
+  [ -f "$rdir/prepared.tree" ] || fail "run --prepare before --merge"
+  [ "$(cat "$rdir/prepared.tree")" = "$tree" ] || fail "the change differs from the change at --prepare. Run --prepare again"
+else
+  rm -rf "$rdir"
+fi
 mkdir -p "$rdir"
 git diff "${diff_opts[@]}" "$merge_base" "$tree" > "$rdir/full.patch"
 git diff "${diff_opts[@]}" "$scope_from" "$tree" > "$rdir/scope.patch"
@@ -142,51 +154,95 @@ fi
 
 schema="$here/finding.schema.json"
 
-if [ -z "$codex_model" ]; then
-  codex_model=$(codex debug models 2>/dev/null | jq -r '.models[] | select(.visibility == "list") | .slug' |
-    grep -E '^gpt-[0-9]+(\.[0-9]+)*-sol$' | sort -t- -k2,2V | tail -1) || true
+if [ "$mode" = prepare ]; then
+  echo "$tree" > "$rdir/prepared.tree"
+  jq -n --arg round_dir "$rdir" --arg prompt "$rdir/prompt.md" --arg schema "$schema" \
+    --argjson round "$next" --argjson limit $((limit + extra)) \
+    '{round: $round, limit: $limit, round_dir: $round_dir, prompt: $prompt, schema: $schema}'
+  exit 0
 fi
 
-# --restricted ignores user settings, --tools removes the Agent tool, and --strict-mcp-config removes MCP servers.
-# So the Claude reviewer can read files but cannot edit, run commands, or start a subagent.
-claude -p --restricted --model "$claude_model" --effort medium --tools Read Grep Glob --strict-mcp-config \
-  --output-format json --json-schema "$(cat "$schema")" \
-  < "$rdir/prompt.md" > "$rdir/claude.raw.json" 2> "$rdir/claude.stderr" &
-claude_pid=$!
+# A delegated answer has no CLI schema check, so this filter applies the rules of finding.schema.json.
+answer_is_valid='
+  def only_keys($k): (keys - $k) == [];
+  def has_keys($k): ($k - keys) == [];
+  def integer: type == "number" and . == floor;
+  type == "object" and only_keys(["findings", "verdicts"])
+  and (.findings | type == "array") and (.verdicts | type == "array")
+  and all(.findings[];
+    type == "object"
+    and has_keys(["severity", "category", "file", "line", "cause_file", "cause_line", "claim", "reasoning", "repro_steps", "requested"])
+    and only_keys(["severity", "category", "file", "line", "cause_file", "cause_line", "claim", "reasoning", "repro_steps", "requested"])
+    and (.severity | IN("BLOCKER", "MAJOR", "MINOR", "NIT"))
+    and (.category | IN("security", "permissions", "auth", "data-loss", "state-concurrency", "correctness", "design", "best-practice", "performance", "testing"))
+    and (.file | type == "string") and (.line | integer)
+    and (.cause_file | type == "string" or . == null) and (.cause_line | . == null or integer)
+    and (.claim | type == "string") and (.reasoning | type == "string")
+    and (.repro_steps | type == "array" and all(.[]; type == "string"))
+    and (.requested | type == "boolean"))
+  and all(.verdicts[];
+    type == "object"
+    and has_keys(["id", "verdict", "file", "line", "evidence"])
+    and only_keys(["id", "verdict", "file", "line", "evidence"])
+    and (.id | type == "string") and (.verdict | IN("fixed", "not_fixed"))
+    and (.file | type == "string") and (.line | integer) and (.evidence | type == "string"))'
 
-# The read-only sandbox blocks writes and the network, and multi_agent=false removes Codex subagents.
-if [ -n "$codex_model" ]; then
-  codex exec -m "$codex_model" -c model_reasoning_effort=medium --disable multi_agent -s read-only --ephemeral \
-    -C "$top" --output-schema "$schema" -o "$rdir/codex.json" - \
-    < "$rdir/prompt.md" > "$rdir/codex.stderr" 2>&1 &
-  codex_pid=$!
-fi
-
-if wait "$claude_pid"; then claude_exit=0; else claude_exit=$?; fi
 claude_error=
-if [ "$claude_exit" != 0 ]; then
-  claude_error="claude exited with code $claude_exit"
-elif ! jq -e '.is_error == false and (.structured_output | type == "object")' "$rdir/claude.raw.json" >/dev/null 2>&1; then
-  claude_error="claude returned no structured output"
-elif ! jq -e '(.subagent_stats.spawned // 0) == 0' "$rdir/claude.raw.json" >/dev/null; then
-  claude_error="claude started a subagent"
-else
-  jq '.structured_output' "$rdir/claude.raw.json" > "$rdir/claude.json"
-fi
-# The alias, such as opus, resolves inside claude. Record the model that wrote the most output.
-if [ -z "$claude_error" ]; then
-  claude_model=$(jq -r '.modelUsage | to_entries | max_by(.value.outputTokens) | .key' "$rdir/claude.raw.json")
-fi
-
 codex_error=
-if [ -z "$codex_model" ]; then
-  codex_error="no gpt-*-sol model in the codex catalog"
+if [ "$mode" = merge ]; then
+  [ -f "$rdir/claude.json" ] || claude_error="claude gave no answer"
+  [ -f "$rdir/codex.json" ] || codex_error="codex gave no answer"
+  if [ -z "$claude_error" ] && ! jq -e "$answer_is_valid" "$rdir/claude.json" >/dev/null 2>&1; then
+    claude_error="claude gave an answer that does not obey the schema"
+  fi
+  if [ -z "$codex_error" ] && ! jq -e "$answer_is_valid" "$rdir/codex.json" >/dev/null 2>&1; then
+    codex_error="codex gave an answer that does not obey the schema"
+  fi
 else
-  if wait "$codex_pid"; then codex_exit=0; else codex_exit=$?; fi
-  if [ "$codex_exit" != 0 ]; then
-    codex_error="codex exited with code $codex_exit"
-  elif ! jq -e '(.findings | type == "array") and (.verdicts | type == "array")' "$rdir/codex.json" >/dev/null 2>&1; then
-    codex_error="codex returned no structured output"
+  if [ -z "$codex_model" ]; then
+    codex_model=$(codex debug models 2>/dev/null | jq -r '.models[] | select(.visibility == "list") | .slug' |
+      grep -E '^gpt-[0-9]+(\.[0-9]+)*-sol$' | sort -t- -k2,2V | tail -1) || true
+  fi
+
+  # --restricted ignores user settings, --tools removes the Agent tool, and --strict-mcp-config removes MCP servers.
+  # So the Claude reviewer can read files but cannot edit, run commands, or start a subagent.
+  claude -p --restricted --model "$claude_model" --effort medium --tools Read Grep Glob --strict-mcp-config \
+    --output-format json --json-schema "$(cat "$schema")" \
+    < "$rdir/prompt.md" > "$rdir/claude.raw.json" 2> "$rdir/claude.stderr" &
+  claude_pid=$!
+
+  # The read-only sandbox blocks writes and the network, and multi_agent=false removes Codex subagents.
+  if [ -n "$codex_model" ]; then
+    codex exec -m "$codex_model" -c model_reasoning_effort=medium --disable multi_agent -s read-only --ephemeral \
+      -C "$top" --output-schema "$schema" -o "$rdir/codex.json" - \
+      < "$rdir/prompt.md" > "$rdir/codex.stderr" 2>&1 &
+    codex_pid=$!
+  fi
+
+  if wait "$claude_pid"; then claude_exit=0; else claude_exit=$?; fi
+  if [ "$claude_exit" != 0 ]; then
+    claude_error="claude exited with code $claude_exit"
+  elif ! jq -e '.is_error == false and (.structured_output | type == "object")' "$rdir/claude.raw.json" >/dev/null 2>&1; then
+    claude_error="claude returned no structured output"
+  elif ! jq -e '(.subagent_stats.spawned // 0) == 0' "$rdir/claude.raw.json" >/dev/null; then
+    claude_error="claude started a subagent"
+  else
+    jq '.structured_output' "$rdir/claude.raw.json" > "$rdir/claude.json"
+  fi
+  # The alias, such as opus, resolves inside claude. Record the model that wrote the most output.
+  if [ -z "$claude_error" ]; then
+    claude_model=$(jq -r '.modelUsage | to_entries | max_by(.value.outputTokens) | .key' "$rdir/claude.raw.json")
+  fi
+
+  if [ -z "$codex_model" ]; then
+    codex_error="no gpt-*-sol model in the codex catalog"
+  else
+    if wait "$codex_pid"; then codex_exit=0; else codex_exit=$?; fi
+    if [ "$codex_exit" != 0 ]; then
+      codex_error="codex exited with code $codex_exit"
+    elif ! jq -e '(.findings | type == "array") and (.verdicts | type == "array")' "$rdir/codex.json" >/dev/null 2>&1; then
+      codex_error="codex returned no structured output"
+    fi
   fi
 fi
 

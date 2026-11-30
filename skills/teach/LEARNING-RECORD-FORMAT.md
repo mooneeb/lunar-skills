@@ -22,18 +22,6 @@ Only include these when they add genuine value. Most records won't need them.
 - **Evidence**: how the user demonstrated the understanding (a question answered, an exercise completed, prior experience cited). Useful when the claim might be revisited.
 - **Implications**: what this unlocks or rules out for future sessions. Worth recording when non-obvious.
 
-## Re-test
-
-This section is required whenever a record finds a gap. List each gap as a question the user must answer cold, and name the lesson whose warm-up asks it:
-
-```md
-## Re-test
-- [L5] Do copies help reads or writes? Why?
-- [L7] Write the latency requirement for the redirect path: path + number + box.
-```
-
-Put each re-test in the next lesson's warm-up. When the concept depends on a later lesson, put it in the warm-up after that lesson instead. When the user answers a re-test correctly, the gap is closed: note it in that lesson's record. When they miss it, carry it forward to the next warm-up.
-
 ## Numbering
 
 Scan `./learning-records/` for the highest existing number and increment by one.

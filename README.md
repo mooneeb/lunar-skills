@@ -9,7 +9,7 @@ Agent skills I've written, or reworked from other people's skills.
 | [teach](skills/teach) | Teach the user a new skill or concept, within this workspace. |
 | [recall](skills/recall) | Turn source material that you already study into an HTML recall outline for revision, checked against the source by a separate sub-agent. |
 | [code-review-ensemble](skills/code-review-ensemble) | Review the code changes on the current branch with the latest Claude Opus and GPT Sol over a limited number of rounds, keeping only blockers and major defects with repro steps. |
-| [implement-and-review](skills/implement-and-review) | Implement a spec or tickets on a fresh branch and worktree, then review it with `code-review` and `code-review-ensemble` without fixes that add behavior the spec does not ask for. |
+| [implement-and-review](skills/implement-and-review) | Implement one ticket or spec on its own branch, review it with `code-review` and `code-review-ensemble`, and open a pull request. |
 
 ## Install
 
