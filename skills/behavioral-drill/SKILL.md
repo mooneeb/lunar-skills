@@ -52,7 +52,7 @@ Open a todolist with one entry per phase. If you skip a step, write `skip: <reas
 3. For each "like" and "so" that the script lists, decide if it is a filler. A filler adds no meaning. "It was, like, broken" has a filler, but "it looked like a bug" does not. Add the fillers to the fixed filler count.
 4. Judge each line of the rubric for the item as `PASS` or `FAIL`. Quote the 1 or more transcript sentences that each result rests on. For the Time line, give the time taken and the limit, such as `3:40 of 3:00`. If no sentence supports a `PASS`, mark the line `FAIL`, and name what is missing. This step prevents a lenient result that rests on what the user meant.
 5. Set the result to `PASS` if every line passes. Otherwise, set it to `FAIL`.
-6. Choose the one change that fixes the most `FAIL` lines. If every line passes, choose the change that makes the line with the weakest evidence stronger. Quote the sentence to change, and say what to change in it. Do not write a new version of the answer, because the user then repeats your words in place of their own story.
+6. Choose the one change that fixes the most `FAIL` lines. If 2 changes fix the same number, choose the change that fixes the first `FAIL` line in rubric order. If every line passes, choose the change that makes the line with the weakest evidence stronger. Quote the sentence to change, and say what to change in it. Do not write a new version of the answer, because the user then repeats your words in place of their own story.
 7. If the item is `story`, name the story. Read the transcript of each drill file that has a `story:` name. If one tells the same event, reuse its name. Otherwise, write a new name in dash-case of 2 or 3 words from the main event, such as `payments-migration`.
 
 #### Story rubric
@@ -60,7 +60,7 @@ Open a todolist with one entry per phase. If you skip a step, write `skip: <reas
 | Line                  | `PASS` when                                                                                                                                   |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | Structure             | The answer gives the situation, then the action, then the result, in that order. Judge only the order, because Ownership judges "I" and "we". |
-| Ownership             | The answer says what the user did, with "I". An action that the answer gives only with "we" does not count.                                   |
+| Ownership             | The answer says what the user did, with "I". An action that the answer gives only with "we" does not count. An opinion, such as "I thought", is not an action. A proposal, a decision, or work that the user did is an action. |
 | Specifics             | The answer names concrete details and at least 1 number, such as a date, a size, or a percentage.                                             |
 | Result and learning   | The answer states the outcome and what the user learned.                                                                                      |
 | Answered the question | The story answers the question that was asked, not a nearby question.                                                                         |
