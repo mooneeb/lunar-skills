@@ -1,0 +1,5 @@
+interface:
+  display_name: "Coding Drill"
+  short_description: "Run a timed LeetCode Drill"
+policy:
+  allow_implicit_invocation: false
