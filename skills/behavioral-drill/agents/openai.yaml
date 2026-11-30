@@ -1,0 +1,5 @@
+interface:
+  display_name: "Behavioral Drill"
+  short_description: "Run one timed behavioral interview drill"
+policy:
+  allow_implicit_invocation: false

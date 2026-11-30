@@ -8,6 +8,7 @@ Agent skills I've written, or reworked from other people's skills.
 | [create-tickets](skills/create-tickets) | Split a spec into the fewest vertical-slice tickets that each fit one agent session, and publish them as GitHub sub-issues with native blocking links. |
 | [teach](skills/teach) | Teach the user a new skill or concept, within this workspace. |
 | [recall](skills/recall) | Turn source material that you already study into an HTML recall outline for revision, checked against the source by a separate sub-agent. |
+| [behavioral-drill](skills/behavioral-drill) | Run one timed behavioral interview drill: ask a question, then judge the dictated transcript against a fixed rubric, quoting the evidence for each line. |
 | [code-review-ensemble](skills/code-review-ensemble) | Review the code changes on the current branch with the latest Claude Opus and GPT Sol over a limited number of rounds, keeping only blockers and major defects with repro steps. |
 | [implement-and-review](skills/implement-and-review) | Implement one ticket or spec on its own branch, review it with `code-review` and `code-review-ensemble`, and open a pull request. |
 
