@@ -1,0 +1,78 @@
+/* Recall outline styles. Every prompt has the same plain typography,
+   so that no answer looks easier than another. */
+:root {
+  --ink: #1f1f1f;
+  --muted: #666;
+  --rule: #d8d8d8;
+  --paper: #fffdf8;
+  --weak: #b54708;
+  --error: #b42318;
+  --ok: #027a48;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0 auto;
+  max-width: 44rem;
+  padding: 2rem 1.25rem 4rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: 17px/1.55 Georgia, "Iowan Old Style", "Times New Roman", serif;
+}
+
+h1, h2, h3 { font-weight: normal; line-height: 1.25; }
+h1 { font-size: 1.9rem; margin: 0 0 0.5rem; }
+h2 { font-size: 1.4rem; margin: 2.5rem 0 0.75rem; border-bottom: 1px solid var(--rule); padding-bottom: 0.25rem; }
+h3 { font-size: 1.1rem; margin: 1.75rem 0 0.5rem; font-style: italic; }
+
+a { color: inherit; }
+.recall-sources, .recall-schedule, .recall-instructions { color: var(--muted); font-size: 0.95rem; }
+.recall-instructions li { margin: 0.2rem 0; }
+
+.recall-toolbar {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;
+  padding: 0.5rem 0; background: var(--paper); border-bottom: 1px solid var(--rule);
+}
+button {
+  font: inherit; font-size: 0.85rem; padding: 0.2rem 0.7rem;
+  border: 1px solid var(--rule); border-radius: 3px; background: #fff; cursor: pointer;
+}
+button[aria-pressed="true"] { border-color: var(--ink); }
+.recall-due { color: var(--muted); font-size: 0.85rem; margin-left: auto; }
+
+.cold-recall { margin: 0.75rem 0 1.5rem; padding: 0.75rem 1rem; border-left: 3px solid var(--ink); background: #fff; }
+.cold-recall p { margin: 0 0 0.5rem; }
+.cold-recall textarea { width: 100%; min-height: 6rem; font: inherit; font-size: 0.95rem; border: 1px solid var(--rule); padding: 0.5rem; }
+
+.prompt { margin: 0 0 1.1rem; padding: 0.6rem 0 0.6rem 0.9rem; border-left: 3px solid var(--rule); }
+.prompt.is-weak { border-left-color: var(--weak); }
+.prompt.is-confident-error { border-left-color: var(--error); }
+.cue { margin: 0; }
+.recall-badge { display: block; font-size: 0.8rem; color: var(--muted); }
+.prompt.is-weak .recall-badge { color: var(--weak); }
+.prompt.is-confident-error .recall-badge { color: var(--error); }
+
+.recall-confidence, .recall-score { font-size: 0.85rem; color: var(--muted); margin: 0.35rem 0; }
+.recall-confidence label { margin-right: 0.6rem; }
+.recall-hint { font-size: 0.85rem; color: var(--weak); margin: 0.25rem 0; }
+
+details { margin-top: 0.35rem; }
+summary { cursor: pointer; font-size: 0.9rem; color: var(--muted); }
+.answer { margin: 0.4rem 0 0.2rem; }
+.cite { margin: 0; font-size: 0.8rem; color: var(--muted); }
+
+.recall-log table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.recall-log th, .recall-log td { border: 1px solid var(--rule); padding: 0.3rem 0.5rem; text-align: left; height: 1.9rem; }
+
+.recall-open-questions li { margin: 0.3rem 0; }
+
+@media print {
+  body { background: #fff; max-width: none; font-size: 12pt; }
+  .recall-toolbar, .recall-badge, .recall-confidence, .recall-score, .recall-hint, tr.recall-live { display: none; }
+  .prompt[hidden] { display: block; }
+  .prompt { break-inside: avoid; }
+  .cold-recall textarea { min-height: 8rem; }
+  h2 { break-after: avoid; }
+}
