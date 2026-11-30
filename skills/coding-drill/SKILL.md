@@ -1,6 +1,6 @@
 ---
 name: coding-drill
-description: Run one timed LeetCode Drill, judge the attempt without hints, and track your confidence in each coding pattern.
+description: Run one timed LeetCode Drill, judge the attempt without hints, and track your confidence in each coding pattern. Use `/behavioral-drill` for behavioral questions.
 argument-hint: "Which pattern, or cold, or re-solve with a problem number?"
 disable-model-invocation: true
 ---
