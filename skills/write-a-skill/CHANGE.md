@@ -29,7 +29,7 @@ Pin each item in this table.
 
 1. Read each file in the target folder, and each skill and script that those files name.
 2. Find each sentence that causes the failure. If no sentence causes it, find where a missing sentence lets it occur.
-3. Compare the skill with its skeleton in `skeletons/` and the Structure rules in `RULES.md`. Show the user each gap in the message of step 5. Do not restructure without approval, because a restructure can lose a rule. A gap from this step is not a change until the user approves it.
+3. Compare the skill with its skeleton in `skeletons/`, the Structure rules in `RULES.md`, and the sections "Where material goes" and "Completion criteria" of `general-writing-for-agents`. Show the user each gap in the message of step 5. Do not restructure without approval, because a restructure can lose a rule. A gap from this step is not a change until the user approves it.
 4. For each sentence or gap, write the smallest change that prevents the failure. If a script can enforce the fix, plan the script. If you found a problem only by reading, reproduce it. If you cannot reproduce it, label it `unproven` and propose its change. A gap from step 3 needs neither, because the comparison proves it. If a change needs a file in another skill folder, add the file to the file list. Treat that folder as part of the target folder.
 5. Show the user each sentence or gap, how it causes the failure, and the proposed change. For each new term, column, or rule, write its meaning in plain words and 1 example.
 6. If one of these conditions is true, call the Skill tool with "grilling". Start the design tree with each open decision.

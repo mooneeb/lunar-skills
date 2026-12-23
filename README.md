@@ -4,7 +4,8 @@ Agent skills I've written, or reworked from other people's skills.
 
 | Skill | What it does |
 |---|---|
-| [write-a-skill](skills/write-a-skill) | Write a new agentic skill, or change an existing skill after an observed failure. |
+| [write-a-skill](skills/write-a-skill) | Write a new agentic skill, or change an existing skill after an observed failure. Needs `general-writing-for-agents`. |
+| [general-writing-for-agents](skills/general-writing-for-agents) | Rules and a glossary for writing AGENTS.md, CLAUDE.md, and other docs that agents read. |
 | [create-tickets](skills/create-tickets) | Split a spec into the fewest vertical-slice tickets that each fit one agent session, and publish them as GitHub sub-issues with native blocking links. |
 | [teach](skills/teach) | Teach the user a new skill or concept, within this workspace. |
 | [recall](skills/recall) | Turn source material that you already study into an HTML recall outline for revision, checked against the source by a separate sub-agent. |
@@ -19,6 +20,7 @@ Clone the repo and link the skills you want into your agent's skills folder:
 ```sh
 git clone https://github.com/mooneeb/lunar-skills.git
 ln -s "$PWD/lunar-skills/skills/write-a-skill" ~/.claude/skills/write-a-skill
+ln -s "$PWD/lunar-skills/skills/general-writing-for-agents" ~/.claude/skills/general-writing-for-agents
 ```
 
 Some skills mention [Matt Pocock's](https://github.com/mattpocock/skills) `grilling`, `to-tickets`, `tdd`, and `code-review` skills. Install those from his repo if you want them.
@@ -28,7 +30,8 @@ Some skills mention [Matt Pocock's](https://github.com/mattpocock/skills) `grill
 - `teach` is reworked from [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/productivity/teach) (MIT, © Matt Pocock). His license is in [skills/teach/LICENSE](skills/teach/LICENSE).
 - `create-tickets` is reworked from Matt Pocock's [to-tickets](https://github.com/mattpocock/skills/tree/main/skills/engineering/to-tickets) (MIT, © Matt Pocock). His license is in [skills/create-tickets/LICENSE](skills/create-tickets/LICENSE).
 - `implement-and-review` is reworked from Matt Pocock's [implement](https://github.com/mattpocock/skills/tree/main/skills/engineering/implement) (MIT, © Matt Pocock). His license is in [skills/implement-and-review/LICENSE](skills/implement-and-review/LICENSE).
-- `write-a-skill` includes `UNSLOP.md` by Lauren Tan (MIT). Her license is in [skills/write-a-skill/UNSLOP-LICENSE](skills/write-a-skill/UNSLOP-LICENSE).
+- `general-writing-for-agents` is reworked from Matt Pocock's [writing-for-agents](https://github.com/mattpocock/skills/tree/main/skills/productivity/writing-for-agents) (MIT, © Matt Pocock). His license is in [skills/general-writing-for-agents/LICENSE](skills/general-writing-for-agents/LICENSE).
+- `general-writing-for-agents` includes `UNSLOP.md`, adapted from Lauren Tan's [unslop](https://github.com/cursor/plugins) (MIT). The license is in [skills/general-writing-for-agents/UNSLOP-LICENSE](skills/general-writing-for-agents/UNSLOP-LICENSE).
 
 ## License
 

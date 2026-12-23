@@ -7,7 +7,11 @@ disable-model-invocation: true
 
 A **skill** is a folder of instructions that an agent loads on demand. The description in `SKILL.md` sets when the agent loads it. The body sets what the agent does. Write only sentences that change what the agent does, not an explanation of the task.
 
-Read `RULES.md` and `UNSLOP.md` in this skill's folder before you start.
+Before you start:
+
+1. Call the Skill tool with "general-writing-for-agents". It holds the writing rules and terms that this skill uses. If the Skill tool does not list it, read `SKILL.md` in the `general-writing-for-agents` folder next to this skill's folder. If that folder does not exist, tell the user to install it, and stop.
+2. Do only step 1 of that skill now. The phases below cover its other steps.
+3. Read `RULES.md` in this skill's folder. It adds the rules that apply only to skills.
 
 ## Pick a branch
 
@@ -18,30 +22,35 @@ Read `RULES.md` and `UNSLOP.md` in this skill's folder before you start.
 
 The file in that row is the branch file. Read only that file. If no row fits, ask the user which job they want.
 
+The phases of the branch file are step 2 of `general-writing-for-agents`. While you write, follow each section of that skill.
+
 ## Start
 
-Open a todolist with one entry per phase. List the phases of the branch file, then Wording, Check, and Delivery. If the user passed arguments, treat them as the requirements. If you skip a step, write `skip: <reason>` in its place. If you have no todolist tool, write the phases and their status in each reply.
+Open a todolist with one entry per phase. List the phases of the branch file, then Check and Delivery. If the user passed arguments, treat them as the requirements. If you skip a step, write `skip: <reason>` in its place. If you have no todolist tool, write the phases and their status in each reply.
 
 ## Shared phases
 
-Run these phases after the phases of the branch file. Apply each rule only to the sentences that you wrote or changed. If a file in the target folder changes after the Wording phase, run Wording and Check again before you reply.
-
-### Wording
-
-1. Read `UNSLOP.md` in this skill's folder.
-2. Apply each rule to each prose file in the target folder. If `UNSLOP.md` and `RULES.md` conflict, `RULES.md` wins.
-
-**Done when:** each sentence that you wrote or changed obeys each rule in `UNSLOP.md`.
+Run these phases after the phases of the branch file. Apply each rule only to the sentences that you wrote or changed. If a sentence changes after step 1 of Check, do steps 1 and 2 of Check on that sentence before you reply.
 
 ### Check
 
-1. Answer yes or no for each rule in `RULES.md`. Fix each no, or keep it and write the reason.
-2. If a fix changes what the skill does, show the user the gap and the proposed change. Apply the fix only after the user approves it. A fix that changes only the wording needs no approval.
-3. If a sentence that you wrote or changed changes no decision, delete it. A sentence changes no decision if the agent acts the same without it.
-4. Run the test. If the change is only wording, write `skip: wording only`. If you have no sub-agent tool, write `skip: no sub-agent tool`. Otherwise, start 2 new sub-agents with the same sample request. Choose a request that reaches the changed sentences.
-5. Make sure that each quoted sentence is in the files and settles the guess. If it is not or does not, treat the guess as `none`. Mark the test `PASS` if the 2 lists of steps match and no `none` guess changes a step. Otherwise, mark it `ISSUES`. If a sub-agent fails, mark the test `ISSUES` and report the failure.
-6. If the test is `ISSUES`, follow step 2 for each fix. Then run the test again. After 2 runs, show the user each remaining gap. If the user approves a fix for a remaining gap, run the test 1 more time.
-7. Show the user the path of each file.
+1. Do steps 3 and 4 of `general-writing-for-agents`, until its `**Done when:**` is true. Skip each rule that conflicts with `RULES.md`.
+2. Compare each sentence that you wrote or changed with each rule in `RULES.md`. For each rule that those sentences break, quote the sentence or name the gap. Then fix it, or keep it and write the reason.
+3. If a fix changes what the skill does, show the user the gap and the proposed change. Apply the fix only after the user approves it. A fix that changes only the wording needs no approval.
+4. Choose whether to run the test. Use the first row that fits.
+
+   | If                                                                              | Then                             |
+   | ------------------------------------------------------------------------------- | -------------------------------- |
+   | you have no sub-agent tool                                                      | write `skip: no sub-agent tool`  |
+   | the user asks for the test                                                      | run it                           |
+   | the change is only wording                                                      | write `skip: wording only`       |
+   | the skill has 2 or more phases, a `**Stop:**`, or a sub-agent                   | run it                           |
+   | none of these rows fits                                                         | write `skip: simple skill`       |
+
+5. To run the test, start 2 new sub-agents with the same sample request. Choose a request that reaches the changed sentences.
+6. Make sure that each quoted sentence is in the files and settles the guess. If it is not or does not, treat the guess as `none`. Mark the test `PASS` if the 2 lists of steps match and no `none` guess changes a step. Otherwise, mark it `ISSUES`. If a sub-agent fails, mark the test `ISSUES` and report the failure.
+7. If the test is `ISSUES`, follow step 3 for each fix. Then run the test again. After you run it 2 times, show the user each remaining gap. If the user approves a fix for a remaining gap, run the test 1 more time.
+8. Show the user the path of each file.
 
 <trace-brief-template>
 Read each file at these paths: <path of each file in the file list>. Trace the steps for this request: <sample request>. Run no commands, and change no files. List each step in order. List each guess that you made. For each guess, quote the sentence that settles it, or write `none`. If you write `none`, say if another answer changes a step. Under 400 words.
@@ -51,8 +60,7 @@ Read each file at these paths: <path of each file in the file list>. Trace the s
 
 **Done when:**
 
-- Each rule in `RULES.md` has a yes or a written reason.
-- Each sentence changes a decision.
+- Each rule that those sentences break has a fix or a written reason.
 - The test has `PASS`, `ISSUES` with each gap shown to the user, or a `skip:` reason.
 - The user has the path of each file.
 
@@ -71,6 +79,6 @@ Read each file at these paths: <path of each file in the file list>. Trace the s
 **Reply:**
 
 - The path of each file that you wrote or changed, one per line.
-- Each rule kept as a no for a sentence that you wrote or changed, with its reason.
+- Each rule that a sentence you wrote or changed still breaks, with its reason.
 - The result of the test.
 - Each item that the Reply of the branch file adds.

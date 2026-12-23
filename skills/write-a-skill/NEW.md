@@ -20,8 +20,15 @@ Pin each item in this table.
 | Failure      | Which failure does the skill prevent?                         |
 
 1. Infer each item that you can from the requirements, the environment, and the repository.
-2. Call the Skill tool with "grilling". Start the design tree with each item that you cannot infer. Do not ask about the invocation, the skeleton, the file list, or the target folder. The Choice phase chooses them.
-3. If the Skill tool does not list `grilling`, ask the user about each item that you cannot infer. Put 5 questions or fewer in one message. Choose a default for each item that the user does not answer.
+2. Choose how to settle the items that you cannot infer. Use the first row that fits. Leave the invocation, the skeleton, the file list, and the target folder to the Choice phase.
+
+   | If you cannot infer                       | Then                                                                                             |
+   | ----------------------------------------- | ------------------------------------------------------------------------------------------------ |
+   | the job, the output, or the failure       | Call the Skill tool with "grilling". Start the design tree with each item that you cannot infer. |
+   | only the input, overlaps, or dependencies | Ask the user in one message, with a recommended answer for each question.                        |
+   | nothing                                   | Ask no questions, because an interview about a settled brief only costs time.                    |
+
+3. If the Skill tool does not list `grilling`, ask in one message, with 5 questions or fewer. Choose a default for each item that the user does not answer.
 4. Show the user each answer and each default.
 
 Write no skill file in this phase, because without the pinned items, a file contains guesses.
@@ -30,10 +37,11 @@ Write no skill file in this phase, because without the pinned items, a file cont
 
 ### Choice
 
-1. Choose the invocation.
+1. Choose the invocation. Use the first row that fits.
 
    | If the skill                                            | Invocation |
    | ------------------------------------------------------- | ---------- |
+   | must be called by another skill                         | Model      |
    | has side effects, is a routine, or runs only on request | User       |
    | fits a situation that the agent can detect alone        | Model      |
 
@@ -44,8 +52,8 @@ Write no skill file in this phase, because without the pinned items, a file cont
    ```markdown
    ---
    name: <folder-name>
-   description: <User: one line for a human, with no triggers. Model: leading word, then one "Use when" trigger per branch, in the user's words. Principle: the shape in skeletons/PRINCIPLE.md. If another skill overlaps, name it.>
-   argument-hint: "<User only: a question that invites the argument>"
+   description: <User: one line for a human, with no triggers. Model: leading word, then the "Use when" triggers, in the user's words. Principle: the shape in skeletons/PRINCIPLE.md. If another skill overlaps, name it.>
+   argument-hint: "<User only: a question that invites the argument. If the skill takes no argument, delete this line.>"
    disable-model-invocation: true   # User only. If model-invoked, delete this line.
    ---
    ```
@@ -75,9 +83,9 @@ Write no skill file in this phase, because without the pinned items, a file cont
    | Holds a vocabulary of 2 or more terms that the agent and other skills use    | Reference | `skeletons/REFERENCE.md` |
    | Does a job that the user or the agent starts, in 1 or more phases            | Workflow  | `skeletons/WORKFLOW.md`  |
 
-   Use the first row that fits. If the new skill writes a document with a fixed shape, also read `skeletons/FORMAT.md`. It shapes a sibling file, not `SKILL.md`.
+   Use the first row that fits. If the new skill writes a document with a fixed shape, also read `skeletons/FORMAT.md`.
 
-3. List each file for the target folder. If the skill is user-invoked, add `agents/openai.yaml`. Put material that only some uses need in a sibling `<BRANCH>.md`. Put a document shape in `<ARTIFACT>-FORMAT.md`. If a script can enforce a rule, plan the script.
+3. List each file for the target folder. If the skill is user-invoked, add `agents/openai.yaml`. Name the sibling file for a branch `<BRANCH>.md`. Put a document shape in `SKILL.md` if each use writes the document. Otherwise, put it in `<ARTIFACT>-FORMAT.md`. If a script can enforce a rule, plan the script.
 4. Choose the target folder. If the user names no folder, use `<name>/` next to the other skills in the repository. If the repository has no skills, ask the user.
 5. Show the user the invocation, the skeleton, the file list, and the target folder.
 

@@ -33,10 +33,6 @@ Open a todolist with one entry per phase. If you skip a step, write `skip: <reas
 
 **Done when:** <condition>.
 
-**The test:** <A yes or no question.>
-
-**When it does not apply:** <case>. <What to do instead.>
-
 **Reply:** <The exact contents of the final answer, with a closed set of status words.>
 ```
 
@@ -47,6 +43,8 @@ Open a todolist with one entry per phase. If you skip a step, write `skip: <reas
 - If the job has one phase, delete `## Start`, `## Phases`, and the phase heading. Write the numbered steps under the opening line. Keep `**Done when:**` and `**Reply:**`.
 - Name each phase with one noun. Use the same noun in the todolist and the heading.
 - Find the first point where a hidden error reaches a write, a post, or a sub-agent. If no person reviews the work before that point, add `**Stop:**` in the phase before it.
+- If the output needs a judgment of quality that `**Done when:**` cannot state, add `**The test:** <A yes or no question.>` after it.
+- If a likely request looks like a fit but is not, add `**When it does not apply:** <case>. <What to do instead.>` below the opening line.
 - If the skill takes arguments, add a step: "If the user passed arguments, treat them as <what>."
 - If a phase starts a sub-agent, add the brief below. The sub-agent sees only the brief.
 

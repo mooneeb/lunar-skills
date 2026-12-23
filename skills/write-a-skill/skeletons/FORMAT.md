@@ -1,6 +1,6 @@
 # Format file skeleton
 
-A format file sets the shape of a document that the new skill writes. Name it `<ARTIFACT>-FORMAT.md`, such as `ADR-FORMAT.md`. Put a pointer to it in `SKILL.md` at the step that writes the document.
+A format sets the shape of a document that the new skill writes. If each use writes the document, put only the template and its rules in `SKILL.md`, at the step that writes the document. Otherwise, name the file `<ARTIFACT>-FORMAT.md`, such as `ADR-FORMAT.md`, and put a pointer to it at that step.
 
 <format-template>
 

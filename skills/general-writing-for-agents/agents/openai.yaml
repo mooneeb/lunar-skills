@@ -1,0 +1,3 @@
+interface:
+  display_name: "General Writing for Agents"
+  short_description: "Write documents that agents read"
