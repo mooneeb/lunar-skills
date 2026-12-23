@@ -1,5 +1,5 @@
 ---
-name: write-a-skill
+name: skill-writing-for-agents
 description: Write a new agentic skill, or change an existing skill after an observed failure.
 argument-hint: "Which skill do you want to write or change?"
 disable-model-invocation: true

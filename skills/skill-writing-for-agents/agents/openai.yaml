@@ -1,5 +1,5 @@
 interface:
-  display_name: "Write a Skill"
+  display_name: "Skill Writing for Agents"
   short_description: "Write or change a skill"
 policy:
   allow_implicit_invocation: false

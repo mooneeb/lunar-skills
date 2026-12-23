@@ -1,12 +1,12 @@
 ---
 name: general-writing-for-agents
-description: Write documents that agents read. Use when you write or edit AGENTS.md, CLAUDE.md, or a doc that an agent reaches from them, or when another skill needs these writing rules or terms. For a new or changed skill, tell the user to run `/write-a-skill`.
+description: Write documents that agents read. Use when you write or edit AGENTS.md, CLAUDE.md, or a doc that an agent reaches from them, or when another skill needs these writing rules or terms. For a new or changed skill, tell the user to run `/skill-writing-for-agents`.
 license: MIT, see LICENSE. Adapted from writing-for-agents by Matt Pocock.
 ---
 
 An **agent document** is a file that an agent reads to decide what to do. Examples are `AGENTS.md`, `CLAUDE.md`, a skill, and a doc behind a context pointer. Aim for the same steps on each use, not the same output.
 
-If the document is a skill and `write-a-skill` did not call this skill, tell the user to run `/write-a-skill`, and stop. That skill adds the rules that only skills need.
+If the document is a skill and `skill-writing-for-agents` did not call this skill, tell the user to run `/skill-writing-for-agents`, and stop. That skill adds the rules that only skills need.
 
 ## Steps
 
