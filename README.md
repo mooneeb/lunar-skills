@@ -12,6 +12,7 @@ Agent skills I've written, or reworked from other people's skills.
 | [behavioral-drill](skills/behavioral-drill) | Run one timed behavioral interview drill: ask a question, then judge the dictated transcript against a fixed rubric, quoting the evidence for each line. |
 | [code-review-ensemble](skills/code-review-ensemble) | Review the code changes on the current branch with the latest Claude Opus and GPT Sol over a limited number of rounds, keeping only blockers and major defects with repro steps. |
 | [implement-and-review](skills/implement-and-review) | Implement one ticket or spec on its own branch, review it with `code-review` and `code-review-ensemble`, and open a pull request. |
+| [setup-skills](skills/setup-skills) | Set up a repo's ticket tracker, labels and domain docs for the engineering skills. |
 
 ## Install
 
@@ -30,6 +31,7 @@ Some skills mention [Matt Pocock's](https://github.com/mattpocock/skills) `grill
 - `teach` is reworked from [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/productivity/teach) (MIT, © Matt Pocock). His license is in [skills/teach/LICENSE](skills/teach/LICENSE).
 - `create-tickets` is reworked from Matt Pocock's [to-tickets](https://github.com/mattpocock/skills/tree/main/skills/engineering/to-tickets) (MIT, © Matt Pocock). His license is in [skills/create-tickets/LICENSE](skills/create-tickets/LICENSE).
 - `implement-and-review` is reworked from Matt Pocock's [implement](https://github.com/mattpocock/skills/tree/main/skills/engineering/implement) (MIT, © Matt Pocock). His license is in [skills/implement-and-review/LICENSE](skills/implement-and-review/LICENSE).
+- `setup-skills` is reworked from Matt Pocock's [setup-matt-pocock-skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/setup-matt-pocock-skills) (MIT, © Matt Pocock). His license is in [skills/setup-skills/LICENSE](skills/setup-skills/LICENSE).
 - `general-writing-for-agents` is reworked from Matt Pocock's [writing-for-agents](https://github.com/mattpocock/skills/tree/main/skills/productivity/writing-for-agents) (MIT, © Matt Pocock). His license is in [skills/general-writing-for-agents/LICENSE](skills/general-writing-for-agents/LICENSE).
 - `general-writing-for-agents` includes `UNSLOP.md`, adapted from Lauren Tan's [unslop](https://github.com/cursor/plugins) (MIT). The license is in [skills/general-writing-for-agents/UNSLOP-LICENSE](skills/general-writing-for-agents/UNSLOP-LICENSE).
 
