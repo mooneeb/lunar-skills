@@ -1,21 +1,31 @@
 #!/usr/bin/env bash
 # Post ticket drafts as GitHub issues under a parent issue, with native blocking links.
 #
-# Usage: publish.sh <draft-folder> <parent-number> [<owner/repo>]
+# Usage: publish.sh <draft-folder> <parent-number> <owner/repo>
+#        publish.sh --check <draft-folder>    check the drafts for any tracker, and post nothing
 #
 # Each draft is <NN>-<slug>.md in the shape of TICKET-FORMAT.md. Drafts post in NN order,
 # so a draft can only be blocked by a lower NN. Prints one tab-separated row per draft.
 #
-# Exit codes: 0 posted, 1 usage, 2 a draft is malformed and nothing was posted.
+# The repository is an argument, because the current folder can be in a different repository.
+#
+# Exit codes: 0 posted or checked, 1 usage, 2 a draft is malformed or the parent issue is not readable, and nothing was posted.
 set -euo pipefail
 
-if [ $# -lt 2 ] || ! [[ $2 =~ ^[0-9]+$ ]]; then
-  echo "usage: publish.sh <draft-folder> <parent-number> [<owner/repo>]" >&2
+check_only=
+if [ $# -eq 2 ] && [ "$1" = --check ]; then
+  check_only=1
+  set -- "$2" 0 none/none
+fi
+
+if [ $# -ne 3 ] || ! [[ $2 =~ ^[0-9]+$ ]] || ! [[ $3 =~ ^[^/[:space:]]+/[^/[:space:]]+$ ]]; then
+  echo "usage: publish.sh <draft-folder> <parent-number> <owner/repo>, or publish.sh --check <draft-folder>" >&2
   exit 1
 fi
 
 dir=$1
 parent=$2
+repo=$3
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
@@ -79,8 +89,11 @@ for file in ${drafts[@]+"${drafts[@]}"}; do
   body "$file" | grep -qx "## What to build" || problems+=("$name: the body has no '## What to build' section")
   body "$file" | grep -qxE "## (How to QA|HITL checks)" || problems+=("$name: the body has no '## How to QA' or '## HITL checks' section")
 
-  # A ready-for-human ticket can have no product behavior, so only agent tickets need stories and scenarios.
-  [ "$statuses" = ready-for-agent ] || continue
+  kind=$(field "$file" Kind)
+  [ -z "$kind" ] || [ "$kind" = wide-refactor ] || problems+=("$name: the Kind is '${kind//$'\n'/, }', not wide-refactor")
+
+  # A ready-for-human ticket or a wide-refactor ticket can have no product behavior, so it needs no stories and no scenarios.
+  [ "$statuses" = ready-for-agent ] && [ "$kind" != wide-refactor ] || continue
   body "$file" | grep -qx "## User stories" || problems+=("$name: the body has no '## User stories' section")
 
   # One row per "### " heading in How to QA and HITL checks: the section, the heading,
@@ -113,7 +126,15 @@ if [ ${#problems[@]} -gt 0 ]; then
   exit 2
 fi
 
-repo=${3:-$(gh repo view --json nameWithOwner --jq .nameWithOwner)}
+if [ -n "$check_only" ]; then
+  echo "${#drafts[@]} drafts pass the checks. Nothing was posted."
+  exit 0
+fi
+
+if ! out=$(gh api "repos/$repo/issues/$parent" --jq .id 2>&1); then
+  echo "Nothing was posted. Cannot read the parent issue #$parent in $repo: $out" >&2
+  exit 2
+fi
 
 for label in ready-for-agent ready-for-human; do
   if ! gh label list --repo "$repo" --search "$label" --json name --jq '.[].name' | grep -qx "$label"; then

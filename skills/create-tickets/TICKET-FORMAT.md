@@ -1,6 +1,6 @@
 # Ticket format
 
-Each ticket is one draft file. `scripts/publish.sh` turns the header into the title, the label, and the native blocking links, and posts the rest as the body. The body tells one agent which behavior to build, and tells a person how to test it.
+Each ticket is one draft file. The Publish phase turns the header into the title, the label, and the blocking links, and posts the rest as the body. The body tells one agent which behavior to build, and tells a person how to test it.
 
 A **scenario** is one run through the product with one setup and ordered steps. It checks each result that shares that setup. Each `automated` scenario becomes one automated test. Each `HITL` scenario is one run by a developer. **HITL** means human in the loop.
 
@@ -60,7 +60,7 @@ QA Walkthrough:
 
 - **Describe the behavior, not the change to each layer.** A list of layer changes leads the agent to build one layer at a time.
 - **Do not write file paths, line numbers, or code snippets.** Paths go stale, and the agent reads the code itself. A prototype can produce a schema, a type, or a state machine that prose cannot state as exactly. If so, paste the smallest part, and write that it came from a prototype.
-- **Write the blocking tickets only in the `Blocked by:` line.** Do not write them in the body, and do not write which tickets this ticket unblocks. GitHub shows the native links, and a copy in the body goes stale when a ticket changes.
+- **Write the blocking tickets only in the `Blocked by:` line.** Do not write them in the body, and do not write which tickets this ticket unblocks. The tracker shows the blocking links, and a copy in the body goes stale when a ticket changes.
 - **If the ticket covers part of a story, write the part after the number,** such as `17 (page turns only)`. Quote the full story.
 - **Put each result that shares one setup in one scenario.** Each scenario costs one setup, one test, and one QA Walkthrough.
 - **Write one result in each `Then` or `And` line.** A line with two results hides a result that nobody tests.
