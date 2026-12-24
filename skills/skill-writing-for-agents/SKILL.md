@@ -35,9 +35,11 @@ Run these phases after the phases of the branch file. Apply each rule only to th
 ### Check
 
 1. Do steps 3 and 4 of `general-writing-for-agents`, until its `**Done when:**` is true. Skip each rule that conflicts with `RULES.md`.
-2. Compare each sentence that you wrote or changed with each rule in `RULES.md`. For each rule that those sentences break, quote the sentence or name the gap. Then fix it, or keep it and write the reason.
+2. Compare each sentence that you wrote or changed with each rule in `RULES.md`. For each rule that those sentences break, quote the sentence or name the gap. Then fix it, or keep it and write the reason. If a sentence describes an idea that has a term in the `GLOSSARY.md` of `general-writing-for-agents`, use that term.
 3. If a fix changes what the skill does, show the user the gap and the proposed change. Apply the fix only after the user approves it. A fix that changes only the wording needs no approval.
-4. Choose whether to run the test. Use the first row that fits.
+4. List each requirement from the user. Include each decision from the user that changes what the skill does. For each one, quote the sentence or the script line that carries it, or write `missing`. Add a sentence for each `missing` item, and show the user that sentence. This needs no new approval, because the user already decided it.
+5. Show the user the list from step 4. Also show each rule that steps 1 and 2 found broken, with its sentence and its fix or reason. If those steps found none, write `no breaks`. Start the test only after you show both.
+6. Choose whether to run the test. Use the first row that fits.
 
    | If                                                                              | Then                             |
    | ------------------------------------------------------------------------------- | -------------------------------- |
@@ -47,10 +49,20 @@ Run these phases after the phases of the branch file. Apply each rule only to th
    | the skill has 2 or more phases, a `**Stop:**`, or a sub-agent                   | run it                           |
    | none of these rows fits                                                         | write `skip: simple skill`       |
 
-5. To run the test, start 2 new sub-agents with the same sample request. Choose a request that reaches the changed sentences.
-6. Make sure that each quoted sentence is in the files and settles the guess. If it is not or does not, treat the guess as `none`. Mark the test `PASS` if the 2 lists of steps match and no `none` guess changes a step. Otherwise, mark it `ISSUES`. If a sub-agent fails, mark the test `ISSUES` and report the failure.
-7. If the test is `ISSUES`, follow step 3 for each fix. Then run the test again. After you run it 2 times, show the user each remaining gap. If the user approves a fix for a remaining gap, run the test 1 more time.
-8. Show the user the path of each file.
+7. To run the test, start 2 new sub-agents with the same sample request. Choose a request that reaches the changed sentences. Give each sub-agent the brief in `<trace-brief-template>`.
+8. Make sure that each quoted sentence is in the files and settles the guess. If it is not or does not, treat the guess as `none`.
+9. Find each gap. In the test, a gap is a difference between the 2 lists of steps, or a `none` guess where another answer changes a step. If a fact that is missing from the sample request settles it, do not count it as a gap. Show the user each missing fact, and add it to the sample request for the next run.
+10. Mark the test. Use the first row that fits.
+
+    | If                                 | Mark                             |
+    | ---------------------------------- | -------------------------------- |
+    | a sub-agent fails                  | `ISSUES`, and report the failure |
+    | there is no gap                    | `PASS`                           |
+    | the user decided to leave each gap | `ACCEPTED`, and list each gap    |
+    | none of these rows fits            | `ISSUES`                         |
+
+11. If the test is `ISSUES`, follow step 3 for each fix. Then run the test again. After you run it 2 times, show the user each remaining gap. If the user approves a fix for a remaining gap, run the test 1 more time. If the user decides to leave a gap, mark the test again with the table in step 10.
+12. Show the user the path of each file.
 
 <trace-brief-template>
 Read each file at these paths: <path of each file in the file list>. Trace the steps for this request: <sample request>. Run no commands, and change no files. List each step in order. List each guess that you made. For each guess, quote the sentence that settles it, or write `none`. If you write `none`, say if another answer changes a step. Under 400 words.
@@ -61,7 +73,9 @@ Read each file at these paths: <path of each file in the file list>. Trace the s
 **Done when:**
 
 - Each rule that those sentences break has a fix or a written reason.
-- The test has `PASS`, `ISSUES` with each gap shown to the user, or a `skip:` reason.
+- Each requirement and each decision in step 4 has a sentence or a script line that carries it.
+- The user saw the results in step 5 before the test started.
+- The test has `PASS`, `ACCEPTED` or `ISSUES` with each gap shown to the user, or a `skip:` reason.
 - The user has the path of each file.
 
 **Stop:** Do not start the Delivery phase before the user reviews the files. A request to deliver covers only files that did not change after the request. If a file changed, show the user the change and ask again.
