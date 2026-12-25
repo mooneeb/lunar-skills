@@ -30,12 +30,21 @@ Open a todolist with one entry per phase. List the phases of the branch file, th
 
 ## Shared phases
 
-Run these phases after the phases of the branch file. Apply each rule only to the sentences that you wrote or changed. If a sentence changes after step 1 of Check, do steps 1 and 2 of Check on that sentence before you reply.
+Run these phases after the phases of the branch file. Apply each rule only to the sentences that you wrote or changed. If a sentence changes after step 1 of Check, do steps 1 and 2 of Check on that sentence before you reply. For that sentence, do the Glossary comparison only on its file.
+
+### Glossary comparison
+
+This is a procedure, not a phase. Check, Delivery, and the branch file say when to do it, and on which files. It covers every sentence in those files, because a sentence that you did not change can also miss a term.
+
+1. Read the `GLOSSARY.md` of `general-writing-for-agents` again, because in the dumb zone you forget its terms.
+2. Compare each idea in those files with the terms. If a term fits an idea but the file does not use the term, that is a gap.
+3. Show the user each gap: the term, the sentence, and the new sentence. If there is no gap, write `no glossary gaps`.
+4. Fix each gap in a sentence that you wrote or changed. Fix a gap in any other sentence only after the user approves it. If the user leaves a gap, do not show it again.
 
 ### Check
 
 1. Do steps 3 and 4 of `general-writing-for-agents`, until its `**Done when:**` is true. Skip each rule that conflicts with `RULES.md`.
-2. Compare each sentence that you wrote or changed with each rule in `RULES.md`. For each rule that those sentences break, quote the sentence or name the gap. Then fix it, or keep it and write the reason. If a sentence describes an idea that has a term in the `GLOSSARY.md` of `general-writing-for-agents`, use that term.
+2. Compare each sentence that you wrote or changed with each rule in `RULES.md`. For each rule that those sentences break, quote the sentence or name the gap. Then fix it, or keep it and write the reason. Then do the Glossary comparison on each file in the file list.
 3. If a fix changes what the skill does, show the user the gap and the proposed change. Apply the fix only after the user approves it. A fix that changes only the wording needs no approval.
 4. List each requirement from the user. Include each decision from the user that changes what the skill does. For each one, quote the sentence or the script line that carries it, or write `missing`. Add a sentence for each `missing` item, and show the user that sentence. This needs no new approval, because the user already decided it.
 5. Show the user the list from step 4. Also show each rule that steps 1 and 2 found broken, with its sentence and its fix or reason. If those steps found none, write `no breaks`. Start the test only after you show both.
@@ -75,6 +84,7 @@ Read each file at these paths: <path of each file in the file list>. Trace the s
 - Each rule that those sentences break has a fix or a written reason.
 - Each requirement and each decision in step 4 has a sentence or a script line that carries it.
 - The user saw the results in step 5 before the test started.
+- The user saw the result of the Glossary comparison for each file in the file list.
 - The test has `PASS`, `ACCEPTED` or `ISSUES` with each gap shown to the user, or a `skip:` reason.
 - The user has the path of each file.
 
@@ -82,11 +92,13 @@ Read each file at these paths: <path of each file in the file list>. Trace the s
 
 ### Delivery
 
-1. If the user asks, install, commit, or push the skill. Otherwise, leave the files in the target folder.
-2. If the branch file gives a commit message, use it.
+1. Do the Glossary comparison on each file in the file list. If you change a file, go back to the **Stop:** of Check.
+2. If the user asks, install, commit, or push the skill. Otherwise, leave the files in the target folder.
+3. If the branch file gives a commit message, use it.
 
 **Done when:**
 
+- The last Glossary comparison ran after the last change to a file.
 - Each file from the file list is in the target folder.
 - Each install, commit, or push that the user asked for is complete.
 

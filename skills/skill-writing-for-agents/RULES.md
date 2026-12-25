@@ -12,7 +12,7 @@ These rules apply only to skills. `general-writing-for-agents` holds the rules f
 - Put each requirement from the user that no script enforces in the `**Done when:**` of the phase that writes the output. If a requirement keeps an item out of the output, name that item there: "no bullet lacks a PR number". Otherwise, the agent can miss an exception that an earlier step states.
 - Find where a hidden error first reaches a write, a post, or a sub-agent. If no person reviews the work before that point, add `**Stop:**`. Put it after `**Done when:**` in the phase before that point. Name the condition that unblocks the next phase.
 - End a skill that returns an answer with `**Reply:**`. List the exact contents of the final answer.
-- Start the body of a principle, a reference, or a workflow with a bold definition or a thesis. Start a router with its first pointer. Write no preamble.
+- Start the body of a principle, a reference, or a workflow with a bold definition or a thesis. Start a router with its first context pointer. Write no preamble.
 - In a reference skill, start with a bold definition: "A **term** is <genus> that <difference>."
 - Give the agent a closed set of status words for each state it reports, such as `PASS`, `ISSUES`, and `BLOCKED`.
 - Put each block that the agent copies inside a labeled tag. End the tag name with `-template` to complete, `-rules` to obey, or `-example` to copy. An example is `<spec-template>`. The agent copies the nearest example, so make each example correct.

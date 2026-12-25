@@ -4,7 +4,7 @@
 
 ## Sub-agents
 
-If a brief from this section started you, do only your task, and start no sub-agent. Otherwise, split the work in this file into tasks, and give each task to a new sub-agent. A task is one piece of work that ends in a file or a finding, such as the capture of one change, the before captures at the base, or the secrets check of one video. Start as many sub-agents as the tasks need, because frames and build logs fill a context fast. The base run of a new test, from the Evidence section of `SKILL.md`, can be a task too.
+If a brief from this section started you, do only your task, and start no sub-agent. Otherwise, split the work in this file into tasks, and give each task to a new sub-agent. A task is one piece of work that ends in a file or a finding, such as the capture of one change, the before captures at the base, or the secrets check of one video. Start as many sub-agents as the tasks need, so that each one finishes in its **smart zone**. The smart zone is the early part of a session, when an agent follows instructions well. Frames and build logs use it up fast. The base run of a new test, from the Evidence section of `SKILL.md`, can be a task too.
 
 Before you start the first sub-agent, do step 4 of Capture yourself, so that 2 sub-agents do not both edit `info/exclude`. A capture is a screenshot or a video. Run 2 captures at the same time only if they use different recorders and different ports. Two captures in one tab, or two products on one port, interfere with each other.
 
