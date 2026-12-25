@@ -1,6 +1,6 @@
 ---
 name: setup-skills
-description: "Set up a repo for the engineering skills: its ticket tracker, its labels, and its domain docs. Run it once per repo, before the other engineering skills."
+description: "Set up a repo for the engineering skills: its ticket tracker, its labels, its domain docs, and its video recorder. Run it once per repo, before the other engineering skills."
 disable-model-invocation: true
 metadata:
   source: https://github.com/mattpocock/skills/tree/main/skills/engineering/setup-matt-pocock-skills
@@ -8,7 +8,7 @@ metadata:
   repo: https://github.com/mattpocock/skills
 ---
 
-A **setup run** is one session that records where a repo keeps its tickets, its labels, and its domain docs. The engineering skills read those records. A setup run writes the files in `docs/agents/` and one `## Agent skills` block, not code.
+A **setup run** is one session that records where a repo keeps its tickets, its labels, and its domain docs, and which recorder the `pr` skill uses for videos. The engineering skills read those records. A setup run writes the files in `docs/agents/`, one `## Agent skills` block, and the local recorder file, not code.
 
 ## Start
 
@@ -31,9 +31,10 @@ Open a todolist with one entry per phase. If you skip a step, write `skip: <reas
 6. Look for `CONTEXT.md` and `CONTEXT-MAP.md`, the old names of the glossary files. If one exists, read it. It is a legacy glossary only if it defines domain terms, because some repos use `CONTEXT.md` for agent instructions.
 7. Count the bounded contexts. A **bounded context** is the area of a system where each term has one fixed meaning. Almost every repo has 1.
 8. Find out if the `triage` skill is installed. It is installed if your skill list has it, or if a `triage` folder is next to this skill's folder.
-9. Show the user what exists and what is missing.
+9. Find each tool on this machine or in this session that can start and stop a video recording of the product when you ask it to. Note what each one records: a tab, a window, or the whole screen. Rank first the tools that need no installation. Check that `ffmpeg` is on `PATH`, because `pr` converts and checks each video with it.
+10. Show the user what exists and what is missing.
 
-**Done when:** the user sees a finding for each of steps 1 to 8.
+**Done when:** the user sees a finding for each of steps 1 to 9.
 
 ### Choices
 
@@ -67,7 +68,8 @@ Ask 1 question at a time, and wait for the answer. Put your recommended answer f
    | single-context | `GLOSSARY.md` and `docs/adr/` at the root                                     |
    | multi-context  | `GLOSSARY-MAP.md` at the root, which points to one `GLOSSARY.md` per context  |
 
-9. Pick the instruction file. If `CLAUDE.md` exists, use it. Otherwise, if `AGENTS.md` exists, use it. If neither exists, ask the user which one to create.
+9. Ask which recorders the `pr` skill uses for videos, in order. Offer each recorder from step 9 of the Exploration phase, and `none` last. Recommend each one that records only the product, such as one tab or one window, in the order of step 9. A recording of the whole screen can show notifications and other apps. `pr` uses the first one that its session has, because a tool of one session can be missing in the next. If the search found no recorder, recommend `none`, and ask before you install a tool. If the user picks a recorder and `ffmpeg` is missing, ask whether to install it. Recommend yes.
+10. Pick the instruction file. If `CLAUDE.md` exists, use it. Otherwise, if `AGENTS.md` exists, use it. If neither exists, ask the user which one to create.
 
 **Done when:** each choice has an answer from the user or from a rule in this phase. If the tracker is GitHub or GitLab, step 5 printed the project.
 
@@ -83,6 +85,7 @@ Ask 1 question at a time, and wait for the answer. Put your recommended answer f
    |                                  | Other: no template. Write it from the paragraph that the user gave.   |
    | `docs/agents/domain.md`          | `domain.md`                                                           |
    | `docs/agents/triage-labels.md`   | `triage-labels.md`, only if `triage` is installed                     |
+   | `pr-recorder.md` in the folder that `git rev-parse --git-common-dir` prints | `<recorder-template>` below. Git does not commit this folder, because the recorder exists only on this machine. |
 
 2. In the GitHub and GitLab drafts, keep the "request surface" flag at `no`. The user can change it in the file later.
 3. In the `triage-labels.md` draft, write the names from the Choices phase in the "Label in our tracker" column.
@@ -108,6 +111,25 @@ Ask 1 question at a time, and wait for the answer. Put your recommended answer f
 
 </agent-skills-template>
 
+<recorder-template>
+
+```markdown
+# Recorders
+
+## 1. <name of the recorder>
+
+- Records: <a tab, a window, or the whole screen>
+- Start: <the command or tool call that starts a recording>
+- Stop: <the command or tool call that stops it>
+- File: <where the recording is written, or the output of the stop that names it>
+
+<one section for each recorder that the user picked, in order>
+```
+
+</recorder-template>
+
+If the user picked `none`, write only the line `none` under the heading.
+
 5. If the tracker is GitHub or GitLab, list the labels of the repo with `gh label list --limit 1000` or `glab label list --per-page 100`. Then list each label below that the repo does not have.
    - `ready-for-agent` and `ready-for-human`
    - `wayfinder:map`, `wayfinder:research`, `wayfinder:prototype`, `wayfinder:grilling`, and `wayfinder:task`
@@ -125,15 +147,18 @@ Ask 1 question at a time, and wait for the answer. Put your recommended answer f
 2. Write each approved draft to its path.
 3. If the instruction file has an `## Agent skills` block, replace the contents of that block. Otherwise, add the block at the end. Leave each other section as it is, because the user wrote it.
 4. Create each missing label with `gh label create "<name>"` or `glab label create --name "<name>"`. If a label fails, continue with the others, and report the error.
+5. If the user agreed to install `ffmpeg`, install it with the package manager of the machine, such as `brew install ffmpeg`.
 
 **Done when:**
 
 - Each approved draft is at its path, and `docs/agents/issue-tracker.md` does not exist.
 - The instruction file has exactly 1 `## Agent skills` block.
 - Each label from the approved list is in the repo, or you have its error.
+- If the user agreed to install `ffmpeg`, it is on `PATH`, or you have its error.
 
 **Reply:**
 
 - The path of each file that you wrote or renamed.
 - Each label that you created, and each label that failed with its error, or `no labels`.
-- One line: the user can edit the files in `docs/agents/` directly. The user needs to run `/setup-skills` again only to change the tracker or to start over.
+- `ffmpeg`: `installed`, `already on PATH`, `not installed`, or its error.
+- One line: the user can edit the files in `docs/agents/` directly. The user needs to run `/setup-skills` again only to change the tracker or the recorder, or to start over.
